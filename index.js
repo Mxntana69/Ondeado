@@ -13,35 +13,98 @@ client.once('ready', () => {
   console.log(`Bot listo como ${client.user.tag}`);
 });
 
-// Comando: !rol @usuario NombreDelRol
 client.on('messageCreate', async (message) => {
   if (message.author.bot) return;
 
-  if (message.content.startsWith('!rol')) {
+  const args = message.content.split(' ');
+  const comando = args[0];
+
+  // 🔹 DAR ROL (!r)
+  if (comando === '!r') {
     if (!message.member.permissions.has(PermissionsBitField.Flags.ManageRoles)) {
-      return message.reply('No tienes permisos para usar este comando.');
+      return message.reply('No tienes permisos.');
     }
 
-    const args = message.content.split(' ');
     const miembro = message.mentions.members.first();
     const nombreRol = args.slice(2).join(' ');
 
     if (!miembro || !nombreRol) {
-      return message.reply('Uso correcto: !rol @usuario NombreDelRol');
+      return message.reply('Uso: !r @usuario NombreDelRol');
     }
 
     const rol = message.guild.roles.cache.find(r => r.name === nombreRol);
-
-    if (!rol) {
-      return message.reply('No encontré ese rol.');
-    }
+    if (!rol) return message.reply('Rol no encontrado.');
 
     try {
       await miembro.roles.add(rol);
-      message.reply(`✅ Rol ${rol.name} asignado a ${miembro.user.tag}`);
-    } catch (error) {
-      console.error(error);
-      message.reply('❌ Error al asignar el rol.');
+      message.reply(`✅ Rol ${rol.name} asignado`);
+    } catch {
+      message.reply('❌ Error al asignar rol');
+    }
+  }
+
+  // 🔹 QUITAR ROL (!rr)
+  if (comando === '!rr') {
+    if (!message.member.permissions.has(PermissionsBitField.Flags.ManageRoles)) {
+      return message.reply('No tienes permisos.');
+    }
+
+    const miembro = message.mentions.members.first();
+    const nombreRol = args.slice(2).join(' ');
+
+    if (!miembro || !nombreRol) {
+      return message.reply('Uso: !rr @usuario NombreDelRol');
+    }
+
+    const rol = message.guild.roles.cache.find(r => r.name === nombreRol);
+    if (!rol) return message.reply('Rol no encontrado.');
+
+    try {
+      await miembro.roles.remove(rol);
+      message.reply(`✅ Rol ${rol.name} removido`);
+    } catch {
+      message.reply('❌ Error al quitar rol');
+    }
+  }
+
+  // 🔹 CAMBIAR NOMBRE (!n)
+  if (comando === '!n') {
+    if (!message.member.permissions.has(PermissionsBitField.Flags.ManageNicknames)) {
+      return message.reply('No tienes permisos.');
+    }
+
+    const miembro = message.mentions.members.first();
+    const nuevoNombre = args.slice(2).join(' ');
+
+    if (!miembro || !nuevoNombre) {
+      return message.reply('Uso: !n @usuario NuevoNombre');
+    }
+
+    try {
+      await miembro.setNickname(nuevoNombre);
+      message.reply(`✅ Nombre cambiado a ${nuevoNombre}`);
+    } catch {
+      message.reply('❌ Error al cambiar nombre');
+    }
+  }
+
+  // 🔹 RESET NOMBRE (!rn)
+  if (comando === '!rn') {
+    if (!message.member.permissions.has(PermissionsBitField.Flags.ManageNicknames)) {
+      return message.reply('No tienes permisos.');
+    }
+
+    const miembro = message.mentions.members.first();
+
+    if (!miembro) {
+      return message.reply('Uso: !rn @usuario');
+    }
+
+    try {
+      await miembro.setNickname(null);
+      message.reply(`✅ Nombre restablecido`);
+    } catch {
+      message.reply('❌ Error al resetear nombre');
     }
   }
 });
